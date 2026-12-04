@@ -32,7 +32,7 @@ print(summ)
 
 from collections import defaultdict
 
-data = open('data04.txt')
+data = open('data4.txt')
 summ = 0
 long_line = ""
 for line in data:
@@ -45,12 +45,19 @@ for line in data:
 chars = long_line
 
 for i in range(1,len(chars)+1):
-    conflicts = defaultdict(lambda: [])
-    for j in range(len(chars)):
-        conflicts[j%i].append(chars[j])
     correct = True
+    conflicts = defaultdict(lambda: set())
+    for j in range(len(chars)):
+        charset = conflicts[j%i]
+        charset.add(chars[j])
+        if len(charset) > 2:
+            correct = False
+            break
+    if not correct:
+        continue
+    
     for val in conflicts.values():
-        if len(set(val)) == 1 or (len(set(val)) == 2 and "?" in set(val)):
+        if len(val) == 1 or (len(val) == 2 and "?" in val):
             continue
         else:
             correct = False
