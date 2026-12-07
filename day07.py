@@ -54,11 +54,14 @@ print(coords["SHOVEL"])
 
 # Part 2
 
+def abs(x):
+    return If(x >= 0,x,-x)
 
 from collections import defaultdict
 import numpy as np
+from z3 import * 
 data = open('data07.txt')
-
+s = Solver()
 coords = defaultdict(lambda:None)
 unused = [] 
 for line in data:
@@ -67,50 +70,35 @@ for line in data:
     if "is at" in line:
         key, coord = line.split(" is at ")
         x, y = coord.split(",")
-        coords[key] = (int(x), int(y))
+        nx = Real(key+"_x")
+        ny = Real(key+"_y")
+        s.add(nx == int(x), ny == int(y))
+
     elif "from" in line:
         target, rest = line.split(" is ")
         d, src = rest.split(" from ")
         dx, dy = d.split(",")
-        unused.append((src, target, int(dx), int(dy)))
+        sx = Real(src+"_x")
+        sy = Real(src+"_y")
+        tx = Real(target+"_x")
+        ty = Real(target+"_y")
+        s.add(tx == int(dx)+sx, ty == int(dy)+sy)
     elif "between" in line:
         target, rest = line.split(" is between ")
         src1,src2 = rest.split(" and ")
         unused.append((src1,src2,target))
+        s1x = Real(src1+"_x")
+        s1y = Real(src1+"_y")
+        s2x = Real(src2+"_x")
+        s2y = Real(src2+"_y")
+        tx = Real(target+"_x")
+        ty = Real(target+"_y")
+        s.add(2*tx == (s2x+s1x), 2*ty == (s2y+s1y))
     else:
         print("Unknown", line)
 
-print(coords["FJP"])
-print(coords["FVGCD"])
-print(coords["HNGJJ"])
-print(coords["SFR"])
-print(coords["Q"])
-
-while (coords["X"] == None):
-    new_unused = []
-    for i in range(len(unused)):
-        instr: tuple = unused[i]
-        src, *_ = instr
-
-        if len(instr) == 3:
-            src1, src2, target = instr
-            if coords[src1] and coords[src2]:
-                x = int(np.mean([coords[src1][0],coords[src2][0]]))
-                y = int(np.mean([coords[src1][1],coords[src2][1]]))
-                coords[target] = (x,y)
-            else:
-                new_unused.append(instr)
-        elif len(instr) == 4:
-            src, target, dx, dy = instr
-            if coords[src]:
-                x = coords[src][0]+dx
-                y = coords[src][1]+dy
-                coords[target] = (x,y)
-            else:
-                new_unused.append(instr)
-        else:
-            print("unknown", instr)
-    unused = new_unused
-
-print(coords["X"])
-    
+print(s.check())
+m = s.model()
+xx = Real("X_x")
+xy = Real("X_y")
+print(m[xx], m[xy])
