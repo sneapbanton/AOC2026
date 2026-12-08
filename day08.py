@@ -29,17 +29,34 @@ line = next(data)
 line = line.strip().split(": ")[1]
 chars = list(line)
 line = next(data)
-start = int(line.strip().split(": ")[1]) + 100000000000000 - 1
+start = int(line.strip().split(": ")[1]) + 100000000000000
 line = next(data)
 desired_length = int(line.strip().split(": ")[1])
 
-char_map = {x:x for x in range(len(chars))}
-i = 0
-summ = len(chars)
-while summ < start+desired_length:
-    for j in range(i+1):
-        char_map[summ+i-j] = char_map[i+j]
-    summ += i
-    i += 1
+def find_orig_index(p):
+    Lk = len(chars)
+    k = 0
+    while Lk < p:
+        Lkl = Lk
+        k += 1
+        Lk = len(chars) + (k*(k+1)//2)
 
-#print("".join(chars[start:start+desired_length]))
+    previous_p = 2*(k) + Lkl - p
+    return previous_p
+
+chars_i = [start+i for i in range(desired_length)]
+while True:
+    under_seed = True
+    new_chars_i = []
+    for i in range(len(chars_i)):
+        char_i = chars_i[i]
+        if char_i > len(chars):
+            new_chars_i.append(find_orig_index(char_i))
+            under_seed = False
+        else:
+            new_chars_i.append(char_i)
+    if under_seed:
+        break
+    chars_i = new_chars_i
+
+print("".join(chars[x-1] for x in chars_i))
