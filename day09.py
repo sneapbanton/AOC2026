@@ -244,7 +244,7 @@ def dfs(y, x, previous, visited:set, incandidates):
         return False
     visited.add((y,x))
 
-    def get_n(pipe, y,x, visited):
+    def get_n(pipe, y,x):
         if pipe == "-":
             ny, nx = (y, x-1) if (y,x-1) != previous else (y, x+1)
         if pipe == "|":
@@ -274,16 +274,19 @@ def dfs(y, x, previous, visited:set, incandidates):
     
     pipe = arr[y,x]
     if pipe != ".":
-        ny, nx = get_n(pipe, y, x, visited)
-        return dfs(ny,nx, (y,x), visited, next_candidates(y,x,ny,nx))
+        ny, nx = get_n(pipe, y, x)
+        result = dfs(ny,nx, (y,x), visited, next_candidates(y,x,ny,nx))
+        if not result:
+            visited.remove((y,x))
+        return result
     else:
         for cand in incandidates:
-            new_visited = copy(visited)
-            ny, nx = get_n(cand, y, x, new_visited)
-            result = dfs(ny, nx, (y,x), new_visited, next_candidates(y,x,ny,nx))
+            ny, nx = get_n(cand, y, x)
+            result = dfs(ny, nx, (y,x), visited, next_candidates(y,x,ny,nx))
             if result:
                 arr[y,x] = cand
                 return True
+    visited.remove((y,x))
     return False
 
 dfs(1,1, (-1,-1), set(), ["F"])
